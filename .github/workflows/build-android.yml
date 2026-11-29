@@ -1,0 +1,72 @@
+name: Build Android AAR
+
+on:
+  workflow_call:
+    inputs:
+      webrtc_build_ref:
+        type: string
+        required: true
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: repo
+
+      - name: Fetch webrtc-build
+        run: |
+          git clone --depth 1 --branch "${{ inputs.webrtc_build_ref }}" \
+            https://github.com/shiguredo-webrtc-build/webrtc-build.git upstream
+
+      - name: Install customizations
+        run: repo/native/setup.sh upstream
+
+      - name: Free disk space
+        run: |
+          df -h
+          docker image prune -a -f || true
+          sudo rm -rf /usr/local/.ghcup /usr/share/swift /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h
+
+      - name: Install build dependencies
+        working-directory: upstream
+        run: sudo scripts/apt_install_x86_64.sh && sudo apt-get install -y openjdk-11-jdk
+
+      - name: Configure git identity
+        run: |
+          git config --global user.name "${{ github.actor }}"
+          git config --global user.email "${{ github.actor }}@users.noreply.github.com"
+
+      - name: Build
+        working-directory: upstream
+        run: |
+          python3 run.py build android_sdk --no-history \
+            --source-dir "$GITHUB_WORKSPACE/_source" \
+            --webrtc-extra-gn-args="rtc_disable_logging=true rtc_disable_trace_events=true"
+
+      - name: Verify AAR
+        run: |
+          AAR="$GITHUB_WORKSPACE/_source/webrtc/src/out/libwebrtc.aar"
+          mkdir -p check && cd check && unzip -q "$AAR"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            test -f "jni/$abi/libjingle_peerconnection_s1.so" || { echo "missing $abi"; exit 1; }
+            nm -D --defined-only "jni/$abi/libjingle_peerconnection_s1.so" | grep -q Java_com_mukeshsolanki_webrtc_ \
+              || { echo "$abi: renamed JNI symbols missing"; exit 1; }
+            if nm -D "jni/$abi/libjingle_peerconnection_s1.so" | grep -q Java_org_webrtc_; then
+              echo "$abi: org.webrtc JNI symbols remain"; exit 1
+            fi
+            strings "jni/$abi/libjingle_peerconnection_s1.so" | grep -q mpeg4-generic \
+              || { echo "$abi: AAC not linked"; exit 1; }
+          done
+          unzip -l classes.jar | grep -q "com/mukeshsolanki/webrtc/PeerConnectionFactory.class"
+          if unzip -l classes.jar | grep -q "org/webrtc/"; then echo "org/webrtc classes remain"; exit 1; fi
+          mkdir -p "$GITHUB_WORKSPACE/dist" && cp "$AAR" "$GITHUB_WORKSPACE/dist/libwebrtc.aar"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: webrtc-android
+          path: dist/libwebrtc.aar
+          if-no-files-found: error

@@ -1,0 +1,143 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      webrtc_build_ref:
+        description: shiguredo-webrtc-build/webrtc-build tag, for example m158.8127.1.0
+        required: true
+        default: m158.8127.1.0
+      revision:
+        description: Revision of our layer on top of that tag (1, 2, ...)
+        required: true
+        default: "1"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency: release
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: version
+        env:
+          REF: ${{ inputs.webrtc_build_ref }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          VERSION="${REF#m}-$REVISION"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]] || { echo "Version $VERSION must look like 158.8127.1.0-1"; exit 1; }
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then echo "Tag $VERSION already exists"; exit 1; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: validate
+    uses: ./.github/workflows/build-android.yml
+    with:
+      webrtc_build_ref: ${{ inputs.webrtc_build_ref }}
+
+  ios:
+    needs: validate
+    uses: ./.github/workflows/build-ios.yml
+    with:
+      webrtc_build_ref: ${{ inputs.webrtc_build_ref }}
+
+  kmp:
+    needs: [android, ios]
+    uses: ./.github/workflows/build-kmp.yml
+
+  release:
+    needs: [validate, kmp]
+    runs-on: macos-26
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
+      PAGES_DIR: ${{ github.workspace }}/../maven-pages
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Select Xcode
+        run: sudo xcode-select --switch /Applications/Xcode_26.0.app/Contents/Developer
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: webrtc-android
+          path: native/out/android
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: webrtc-ios
+          path: dist
+
+      - name: Unpack static xcframework
+        run: ditto -x -k dist/WebRTCiOSStatic.xcframework.zip native/out/ios
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Publish Maven repository into gh-pages
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch origin gh-pages:refs/remotes/origin/gh-pages
+            git worktree add -B gh-pages "$PAGES_DIR" origin/gh-pages
+          else
+            git worktree add --orphan -b gh-pages "$PAGES_DIR"
+          fi
+          touch "$PAGES_DIR/.nojekyll"
+          sed "s/@VERSION@/$VERSION/g" site/index.html > "$PAGES_DIR/index.html"
+          ./gradlew publishAllPublicationsToReleaseRepository -PreleaseRepoDir="$PAGES_DIR" -PlibVersion="$VERSION"
+          big="$(find "$PAGES_DIR" -path "$PAGES_DIR/.git" -prune -o -type f -size +95M -print)"
+          [ -z "$big" ] || { echo "Files too large for GitHub Pages (100 MB limit):"; echo "$big"; exit 1; }
+
+      - name: Build WebRTCKmp.xcframework
+        run: |
+          ./gradlew :webrtc-kmp:assembleWebRTCKmpReleaseXCFramework -PlibVersion="$VERSION"
+          ditto -c -k --sequesterRsrc --keepParent webrtc-kmp/build/XCFrameworks/release/WebRTCKmp.xcframework dist/WebRTCKmp.xcframework.zip
+
+      - name: Update Package.swift
+        run: |
+          update_target() {
+            CHECKSUM="$(swift package compute-checksum "dist/$1.xcframework.zip")" TARGET="$1" \
+              perl -0pi -e 's{download/[^/]+/\Q$ENV{TARGET}\E(\.xcframework\.zip",\s*checksum: ")[0-9a-f]+}{download/$ENV{VERSION}/$ENV{TARGET}$1$ENV{CHECKSUM}}' Package.swift
+            grep -q "download/$VERSION/$1.xcframework.zip" Package.swift || { echo "failed to update $1"; exit 1; }
+          }
+          update_target WebRTCiOS
+          update_target WebRTCiOSStatic
+          update_target WebRTCKmp
+
+      - name: Commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Package.swift
+          git commit -m "Release $VERSION"
+          git tag "$VERSION"
+          git -C "$PAGES_DIR" add -A
+          git -C "$PAGES_DIR" commit -m "Publish $VERSION"
+
+      - name: Package release extras
+        run: (cd "$PAGES_DIR" && zip -qr "$GITHUB_WORKSPACE/dist/maven-repo.zip" . -x '.git' -x '.nojekyll' -x 'index.html')
+
+      - name: Push and create the release
+        run: |
+          git push origin "HEAD:$GITHUB_REF_NAME" "refs/tags/$VERSION"
+          git -C "$PAGES_DIR" push origin gh-pages
+          gh release create "$VERSION" --title "$VERSION" --generate-notes \
+            dist/WebRTCiOS.xcframework.zip \
+            dist/WebRTCiOSStatic.xcframework.zip \
+            dist/WebRTCKmp.xcframework.zip \
+            dist/maven-repo.zip

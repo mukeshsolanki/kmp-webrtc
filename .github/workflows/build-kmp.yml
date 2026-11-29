@@ -1,0 +1,46 @@
+name: Build KMP
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  kmp:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: sudo xcode-select --switch /Applications/Xcode_26.0.app/Contents/Developer
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: webrtc-android
+          path: native/out/android
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: webrtc-ios
+          path: native/out/ios-zips
+
+      - name: Unpack static xcframework
+        run: ditto -x -k native/out/ios-zips/WebRTCiOSStatic.xcframework.zip native/out/ios
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Lint
+        run: ./gradlew :webrtc-kmp:detekt :webrtc-kmp-compose:detekt
+
+      - name: Test
+        run: ./gradlew :webrtc-kmp:testAndroidHostTest :webrtc-kmp:iosSimulatorArm64Test
+
+      - name: Assemble
+        run: ./gradlew assemble :webrtc-kmp:assembleWebRTCKmpReleaseXCFramework

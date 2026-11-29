@@ -1,0 +1,34 @@
+diff --git a/api/video_codecs/video_encoder.cc b/api/video_codecs/video_encoder.cc
+index 24167e3..d5ac1c2 100644
+--- a/api/video_codecs/video_encoder.cc
++++ b/api/video_codecs/video_encoder.cc
+@@ -63,7 +63,7 @@ VideoCodecH264 VideoEncoder::GetDefaultH264Settings() {
+   VideoCodecH264 h264_settings;
+   memset(&h264_settings, 0, sizeof(h264_settings));
+ 
+-  h264_settings.keyFrameInterval = 3000;
++  h264_settings.keyFrameInterval = 30;
+   h264_settings.numberOfTemporalLayers = 1;
+ 
+   return h264_settings;
+diff --git a/sdk/objc/components/video_codec/RTCVideoEncoderH264.mm b/sdk/objc/components/video_codec/RTCVideoEncoderH264.mm
+index 0fe7f05..52e8b85 100644
+--- a/sdk/objc/components/video_codec/RTCVideoEncoderH264.mm
++++ b/sdk/objc/components/video_codec/RTCVideoEncoderH264.mm
+@@ -762,13 +762,12 @@ - (void)configureCompressionSession {
+   //     kVTCompressionPropertyKey_MaxFrameDelayCount,
+   //     1);
+ 
+-  // Set a relatively large value for keyframe emission (7200 frames or 4
+-  // minutes).
++  // Emit a keyframe every 30 frames (or 2 seconds), matching Android.
+   SetVTSessionProperty(
+-      _compressionSession, kVTCompressionPropertyKey_MaxKeyFrameInterval, 7200);
++      _compressionSession, kVTCompressionPropertyKey_MaxKeyFrameInterval, 30);
+   SetVTSessionProperty(_compressionSession,
+                        kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration,
+-                       240);
++                       2);
+ }
+ 
+ - (void)destroyCompressionSession {

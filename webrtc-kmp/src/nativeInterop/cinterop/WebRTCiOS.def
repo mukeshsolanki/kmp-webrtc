@@ -1,0 +1,13 @@
+language = Objective-C
+package = com.mukeshsolanki.webrtc.native
+headers = WebRTCiOS/WebRTCiOS.h
+headerFilter = WebRTCiOS/*
+staticLibraries = libWebRTCiOS.a
+strictEnums = RTCSignalingState RTCIceConnectionState RTCIceGatheringState RTCPeerConnectionState \
+    RTCSdpType RTCDataChannelState RTCMediaStreamTrackState RTCRtpTransceiverDirection RTCRtpMediaType \
+    RTCIceTransportPolicy RTCBundlePolicy RTCRtcpMuxPolicy RTCContinualGatheringPolicy RTCSdpSemantics \
+    RTCProxyType
+linkerOpts = -framework AVFoundation -framework AudioToolbox -framework CoreAudio -framework CoreMedia \
+    -framework CoreVideo -framework VideoToolbox -framework Metal -framework MetalKit -framework Network \
+    -framework UIKit -framework Foundation -framework CoreGraphics -framework QuartzCore -framework GLKit \
+    -lc++

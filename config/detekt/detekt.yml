@@ -1,0 +1,10 @@
+complexity:
+  LongParameterList:
+    allowedConstructorParameters: 10
+  TooManyFunctions:
+    active: false
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated:
+      - Composable

@@ -1,0 +1,64 @@
+name: Build iOS XCFramework
+
+on:
+  workflow_call:
+    inputs:
+      webrtc_build_ref:
+        type: string
+        required: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: repo
+
+      - name: Select Xcode
+        run: sudo xcode-select --switch /Applications/Xcode_26.0.app/Contents/Developer
+
+      - name: Test the packaging script on a fake build
+        run: repo/native/scripts/test_package_ios.sh
+
+      - name: Free disk space
+        run: |
+          df -h
+          sudo rm -rf "$ANDROID_HOME" /usr/local/share/dotnet ~/.dotnet ~/Library/Android || true
+          df -h
+          xcodebuild -version
+
+      - name: Fetch webrtc-build
+        run: |
+          git clone --depth 1 --branch "${{ inputs.webrtc_build_ref }}" \
+            https://github.com/shiguredo-webrtc-build/webrtc-build.git upstream
+
+      - name: Install customizations
+        run: repo/native/setup.sh upstream
+
+      - name: Configure git identity
+        run: |
+          git config --global user.name "${{ github.actor }}"
+          git config --global user.email "${{ github.actor }}@users.noreply.github.com"
+
+      - name: Build
+        working-directory: upstream
+        run: python3 run.py build ios_sdk --no-history --source-dir "$GITHUB_WORKSPACE/_source"
+
+      - name: Package
+        run: repo/native/scripts/package_ios.sh "$GITHUB_WORKSPACE/_source/webrtc/src" dist
+
+      - name: Zip
+        working-directory: dist
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent WebRTCiOS.xcframework WebRTCiOS.xcframework.zip
+          ditto -c -k --sequesterRsrc --keepParent WebRTCiOSStatic.xcframework WebRTCiOSStatic.xcframework.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: webrtc-ios
+          path: |
+            dist/WebRTCiOS.xcframework.zip
+            dist/WebRTCiOSStatic.xcframework.zip
+          if-no-files-found: error
