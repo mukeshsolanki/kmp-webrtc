@@ -1,0 +1,156 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../webrtc-kmp/158.8127.1.0-1/webrtc-kmp-158.8127.1.0-1.module",
+    "group": "com.mukeshsolanki",
+    "module": "webrtc-kmp",
+    "version": "158.8127.1.0-1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.mukeshsolanki",
+          "module": "webrtc-android",
+          "version": {
+            "requires": "158.8127.1.0-1"
+          },
+          "excludes": [
+            {
+              "group": "*",
+              "module": "*"
+            }
+          ],
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "webrtc-android",
+              "type": "aar",
+              "extension": "aar"
+            }
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "webrtc-kmp.aar",
+          "url": "webrtc-kmp-android-158.8127.1.0-1.aar",
+          "size": 142398,
+          "sha512": "ca19e5f7390f863ee5244c44a4f53a379d6693ee0f6f350493134bc05e1e1e65c398fd656b3a5dd29b5c3aeb132a41bee2205747b08b31419a9cd635fe965676",
+          "sha256": "2ef58df83c4fc2f44cfe8669b844746a4ee823b8ed12bdd683c503b159385de4",
+          "sha1": "24a5093b26a8d550bc6b601f6d9bbd6b892a9333",
+          "md5": "f6dd173883360fb29d0b9a059d094f81"
+        }
+      ]
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "com.mukeshsolanki",
+          "module": "webrtc-android",
+          "version": {
+            "requires": "158.8127.1.0-1"
+          },
+          "excludes": [
+            {
+              "group": "*",
+              "module": "*"
+            }
+          ],
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "webrtc-android",
+              "type": "aar",
+              "extension": "aar"
+            }
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "webrtc-kmp.aar",
+          "url": "webrtc-kmp-android-158.8127.1.0-1.aar",
+          "size": 142398,
+          "sha512": "ca19e5f7390f863ee5244c44a4f53a379d6693ee0f6f350493134bc05e1e1e65c398fd656b3a5dd29b5c3aeb132a41bee2205747b08b31419a9cd635fe965676",
+          "sha256": "2ef58df83c4fc2f44cfe8669b844746a4ee823b8ed12bdd683c503b159385de4",
+          "sha1": "24a5093b26a8d550bc6b601f6d9bbd6b892a9333",
+          "md5": "f6dd173883360fb29d0b9a059d094f81"
+        }
+      ]
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "files": [
+        {
+          "name": "webrtc-kmp-android-158.8127.1.0-1-sources.jar",
+          "url": "webrtc-kmp-android-158.8127.1.0-1-sources.jar",
+          "size": 24726,
+          "sha512": "acd5d4fe117b3d0dae74eac833c10ea2e6a9a181e8edc5dfd28b7dc636182da25e4f80235b3d53a50cb7217981d70eadc59607fe51c5ed6f2649c777958952cd",
+          "sha256": "2c6ced15d3f8564c8c540c82fe60b12d98d10801f4a9129fb9cca980a494f5a3",
+          "sha1": "ef1815a86caadec80f4f715e5fba4f2a297f06ff",
+          "md5": "6c1f8a9fcaa90a21d87fb65b067ed0e0"
+        }
+      ]
+    }
+  ]
+}
