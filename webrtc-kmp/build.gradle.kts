@@ -11,6 +11,41 @@ plugins {
 val webrtcXcframework = rootProject.layout.projectDirectory
     .dir("native/out/ios/WebRTCiOSStatic.xcframework")
 
+val generateWebrtcBuildVersion = tasks.register("generateWebrtcBuildVersion") {
+    description = "Writes the iOS webrtcBuildVersion constants from the library version."
+    val libVersion = version.toString()
+    val fallbackVersion = providers.gradleProperty("webrtcBuildVersion")
+    val revision = providers.gradleProperty("webrtcRevision")
+    val outputDir = layout.buildDirectory.dir("generated/webrtcBuildVersion/kotlin")
+    inputs.property("libVersion", libVersion)
+    inputs.property("fallbackVersion", fallbackVersion)
+    inputs.property("revision", revision)
+    outputs.dir(outputDir)
+    doLast {
+        val release = Regex("""^(\d+)\.(\d+)\.(\d+)\.(\d+)-\d+$""").matchEntire(libVersion)
+        val (milestone, _, commit, maint) = release?.destructured?.toList() ?: fallbackVersion.get().split('.')
+        val file = outputDir.get().file("com/mukeshsolanki/webrtc/kmp/WebrtcBuildInfo.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            |package com.mukeshsolanki.webrtc.kmp
+            |
+            |/** libwebrtc milestone branch, as Android's `webrtc_branch`. */
+            |internal const val WEBRTC_BRANCH: String = "M$milestone"
+            |
+            |/** libwebrtc branch commit, as Android's `webrtc_commit`. */
+            |internal const val WEBRTC_COMMIT: String = "$commit"
+            |
+            |/** libwebrtc revision hash, as Android's `webrtc_revision`. */
+            |internal const val WEBRTC_REVISION: String = "${revision.get()}"
+            |
+            |/** Maintenance version, as Android's `maint_version`. */
+            |internal const val WEBRTC_MAINT_VERSION: String = "$maint"
+            |""".trimMargin(),
+        )
+    }
+}
+
 kotlin {
     explicitApi()
 
@@ -51,6 +86,14 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+        }
+        iosMain.configure {
+            kotlin.srcDir(generateWebrtcBuildVersion)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit4)
+            implementation(libs.mockk)
+            implementation(libs.robolectric)
         }
     }
 }

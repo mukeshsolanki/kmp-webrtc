@@ -2,22 +2,41 @@ package com.mukeshsolanki.webrtc.kmp
 
 import com.mukeshsolanki.webrtc.native.MSRTCAudioDeviceModule
 import com.mukeshsolanki.webrtc.native.MSRTCDefaultVideoDecoderFactory
-import com.mukeshsolanki.webrtc.native.MSRTCInitializeSSL
 import com.mukeshsolanki.webrtc.native.MSRTCPeerConnectionFactory
+import com.mukeshsolanki.webrtc.native.MSRTCVideoDecoderFactoryProtocol
+import com.mukeshsolanki.webrtc.native.MSRTCVideoEncoderFactoryProtocol
 
-/** Initialises SSL once per process. */
-private val sslInitialized: Boolean by lazy { MSRTCInitializeSSL() }
+/**
+ * iOS implementation of [PeerConnectionFactory]. Each null argument keeps the default built from [options].
+ *
+ * @param options factory options.
+ * @param encoderFactory video encoder factory replacing the one selected by
+ *   [PeerConnectionFactoryOptions.videoCodecFactory].
+ * @param decoderFactory video decoder factory replacing `MSRTCDefaultVideoDecoderFactory`.
+ * @param audioDeviceModule audio device module replacing the one built from
+ *   [PeerConnectionFactoryOptions.audioDevice], used by [pauseAudioRecording] and [resumeAudioRecording]. libwebrtc
+ *   rejects a module already used by another factory.
+ */
+public actual class PeerConnectionFactory(
+    options: PeerConnectionFactoryOptions,
+    encoderFactory: MSRTCVideoEncoderFactoryProtocol? = null,
+    decoderFactory: MSRTCVideoDecoderFactoryProtocol? = null,
+    audioDeviceModule: MSRTCAudioDeviceModule? = null,
+) {
+    public actual constructor(options: PeerConnectionFactoryOptions) : this(options, null)
 
-/** iOS implementation of [PeerConnectionFactory]. */
-public actual class PeerConnectionFactory actual constructor(options: PeerConnectionFactoryOptions) {
     /** Audio device module kept for pause/resume. */
-    private val audioDeviceModule = MSRTCAudioDeviceModule(
+    private val audioDeviceModule = audioDeviceModule ?: MSRTCAudioDeviceModule(
         bypassVoiceProcessing = !options.audioDevice.useHardwareAcousticEchoCanceler,
         stereoPlayoutEnabled = options.audioDevice.stereoOutput,
     )
 
     /** Underlying libwebrtc factory. */
-    public val native: MSRTCPeerConnectionFactory = createNative(options)
+    public val native: MSRTCPeerConnectionFactory = createNative(
+        options,
+        encoderFactory ?: options.videoCodecFactory.encoderFactory(),
+        decoderFactory ?: MSRTCDefaultVideoDecoderFactory(),
+    )
 
     public actual fun createPeerConnection(configuration: RtcConfiguration): PeerConnection =
         PeerConnection(native, configuration)
@@ -51,16 +70,25 @@ public actual class PeerConnectionFactory actual constructor(options: PeerConnec
 
     public actual fun dispose(): Unit = Unit
 
-    /** Builds the native factory with the selected codecs and audio device module. */
-    private fun createNative(options: PeerConnectionFactoryOptions): MSRTCPeerConnectionFactory {
-        check(sslInitialized) { "MSRTCInitializeSSL failed" }
+    /** Initialises [WebRtc] if needed, then builds the native factory with these codecs and the audio device module. */
+    private fun createNative(
+        options: PeerConnectionFactoryOptions,
+        encoderFactory: MSRTCVideoEncoderFactoryProtocol,
+        decoderFactory: MSRTCVideoDecoderFactoryProtocol,
+    ): MSRTCPeerConnectionFactory {
+        WebRtc.initialize()
         return MSRTCPeerConnectionFactory(
-            encoderFactory = options.videoCodecFactory.encoderFactory(),
-            decoderFactory = MSRTCDefaultVideoDecoderFactory(),
+            encoderFactory = encoderFactory,
+            decoderFactory = decoderFactory,
             audioDeviceModule = audioDeviceModule,
         ).apply { setOptions(options.toNative()) }
     }
 }
 
-/** iOS implementation of [webrtcBuildVersion]. */
-public actual val webrtcBuildVersion: WebrtcBuildVersion? = null
+/** iOS implementation of [webrtcBuildVersion], generated from the library version at build time. */
+public actual val webrtcBuildVersion: WebrtcBuildVersion? = WebrtcBuildVersion(
+    branch = WEBRTC_BRANCH,
+    commit = WEBRTC_COMMIT,
+    revision = WEBRTC_REVISION,
+    maintVersion = WEBRTC_MAINT_VERSION,
+)
