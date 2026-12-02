@@ -81,6 +81,10 @@ src = inject_before(
     '        cmd(["bash", os.path.join(BASE_DIR, "scripts", "kmp", script), webrtc_src_dir])\n',
     android_marker,
 )
+src = src.replace(
+    '("enable_ffmpeg_aac.sh", "rename_android.sh"):',
+    '("enable_ffmpeg_aac.sh", "rename_android.sh", "java17_android.sh"):',
+)
 
 ios_marker = "# kmp-webrtc: ios customizations"
 src = inject_before(
