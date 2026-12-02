@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd" xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.mukeshsolanki</groupId>
+  <artifactId>webrtc-android</artifactId>
+  <version>158.8127.1.0-3</version>
+  <packaging>aar</packaging>
+  <name>webrtc-android</name>
+  <description>libwebrtc for Android with H.265 and AAC (package com.mukeshsolanki.webrtc)</description>
+  <url>https://github.com/mukeshsolanki/kmp-webrtc</url>
+  <licenses>
+    <license>
+      <name>BSD-3-Clause</name>
+      <url>https://webrtc.googlesource.com/src/+/main/LICENSE</url>
+      <comments>WebRTC-derived binaries</comments>
+    </license>
+  </licenses>
+  <scm>
+    <url>https://github.com/mukeshsolanki/kmp-webrtc</url>
+  </scm>
+</project>
