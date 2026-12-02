@@ -68,15 +68,41 @@ fun Remote(track: VideoTrack) = VideoView(track, Modifier.fillMaxSize())
 
 AAC is negotiated as `mpeg4-generic`. H.265 uses the hardware encoder and decoder (MediaCodec on Android, VideoToolbox on iOS).
 
+### Platform setup and hooks
+
+On iOS, `PeerConnectionFactory` sets up WebRTC itself. Call `WebRtc.initialize(fieldTrials)` first only to pass field trials. Only the first call counts, and the string uses the Android `Name/Value/` format.
+
+To replace a default, use the platform constructors. Android also needs `WebRtc.initialize(context)` first.
+
+```kotlin
+// Android: your own audio device module, then any libwebrtc builder change, applied after the defaults
+val factory = PeerConnectionFactory(options, audioDeviceModule = myAdm) { builder ->
+    builder.setVideoEncoderFactory(myEncoderFactory)
+}
+```
+
+```kotlin
+// iOS: null keeps the default for that piece
+val factory = PeerConnectionFactory(
+    options,
+    encoderFactory = myEncoderFactory,
+    decoderFactory = null,
+    audioDeviceModule = myAudioDeviceModule,
+)
+```
+
+`pauseAudioRecording()`, `resumeAudioRecording()` and, on Android, `dispose()` act on the audio device module you pass. On iOS, `webrtcBuildVersion` comes from the library version, and the revision comes from `webrtcRevision` in `gradle.properties`.
+
 ## Building
 
-Everything is built and published by one workflow, **Release** (Actions → Release → Run workflow), with the upstream tag and our revision as inputs. It runs these reusable workflows, which can't be started on their own:
+Everything is built and published by one workflow, **Release** (Actions → Release → Run workflow), with the upstream tag and our revision as inputs. It runs the first three reusable workflows below, which can't be started on their own:
 
 | Workflow | Output |
 |---|---|
 | `build-android.yml` | `webrtc-android` artifact (arm64-v8a, armeabi-v7a, x86_64) |
 | `build-ios.yml` | `webrtc-ios` artifact (dynamic and static xcframeworks, device + simulator arm64) |
 | `build-kmp.yml` | Lints, tests and assembles the Kotlin modules from the two artifacts above |
+| `check.yml` | Runs on every push and pull request: downloads release `158.8127.1.0-1`'s static xcframework and Android AAR into `native/out/`, then lints, tests and assembles like `build-kmp.yml` |
 
 Release then publishes the Maven repository to the `gh-pages` branch, updates `Package.swift`, tags the version and creates the GitHub Release.
 

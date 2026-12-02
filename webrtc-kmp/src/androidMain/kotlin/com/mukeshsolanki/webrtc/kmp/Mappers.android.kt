@@ -3,6 +3,7 @@ package com.mukeshsolanki.webrtc.kmp
 import com.mukeshsolanki.webrtc.DataChannel as NativeDataChannel
 import com.mukeshsolanki.webrtc.DefaultVideoDecoderFactory
 import com.mukeshsolanki.webrtc.DefaultVideoEncoderFactory
+import com.mukeshsolanki.webrtc.EglBase
 import com.mukeshsolanki.webrtc.HardwareVideoDecoderFactory
 import com.mukeshsolanki.webrtc.HardwareVideoEncoderFactory
 import com.mukeshsolanki.webrtc.IceCandidate as NativeIceCandidate
@@ -290,8 +291,7 @@ internal fun VideoScaling.toNative(): RendererCommon.ScalingType = when (this) {
 }
 
 /** Builds the native video encoder factory for this selection. */
-internal fun VideoCodecFactoryType.encoderFactory(): VideoEncoderFactory {
-    val egl = WebRtc.eglBase.eglBaseContext
+internal fun VideoCodecFactoryType.encoderFactory(egl: EglBase.Context?): VideoEncoderFactory {
     return when (this) {
         VideoCodecFactoryType.Default -> DefaultVideoEncoderFactory(egl, true, true)
         VideoCodecFactoryType.Hardware -> HardwareVideoEncoderFactory(egl, true, true)
@@ -301,8 +301,7 @@ internal fun VideoCodecFactoryType.encoderFactory(): VideoEncoderFactory {
 }
 
 /** Builds the native video decoder factory for this selection. */
-internal fun VideoCodecFactoryType.decoderFactory(): VideoDecoderFactory {
-    val egl = WebRtc.eglBase.eglBaseContext
+internal fun VideoCodecFactoryType.decoderFactory(egl: EglBase.Context?): VideoDecoderFactory {
     return if (this == VideoCodecFactoryType.Hardware) {
         HardwareVideoDecoderFactory(egl)
     } else {

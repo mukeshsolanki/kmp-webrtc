@@ -1,0 +1,50 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  NATIVE_RELEASE: 158.8127.1.0-1
+
+jobs:
+  check:
+    runs-on: macos-26
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: sudo xcode-select --switch /Applications/Xcode_26.0.app/Contents/Developer
+
+      - name: Download native libwebrtc from the release
+        run: |
+          gh release download "$NATIVE_RELEASE" --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern WebRTCiOSStatic.xcframework.zip --pattern maven-repo.zip
+          mkdir -p native/out/ios native/out/android
+          ditto -x -k dist/WebRTCiOSStatic.xcframework.zip native/out/ios
+          unzip -q dist/maven-repo.zip -d dist/maven-repo
+          cp "dist/maven-repo/com/mukeshsolanki/webrtc-android/$NATIVE_RELEASE/webrtc-android-$NATIVE_RELEASE.aar" \
+            native/out/android/libwebrtc.aar
+          test -d native/out/ios/WebRTCiOSStatic.xcframework
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Lint
+        run: ./gradlew :webrtc-kmp:detekt :webrtc-kmp-compose:detekt
+
+      - name: Test
+        run: ./gradlew :webrtc-kmp:testAndroidHostTest :webrtc-kmp:iosSimulatorArm64Test
+
+      - name: Assemble
+        run: ./gradlew assemble :webrtc-kmp:assembleWebRTCKmpReleaseXCFramework

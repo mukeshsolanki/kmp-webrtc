@@ -3,7 +3,10 @@ package com.mukeshsolanki.webrtc.kmp
 import android.content.Context
 import com.mukeshsolanki.webrtc.SurfaceViewRenderer
 
-/** Renders a [VideoTrack] into a [SurfaceViewRenderer] on the shared EGL context; call [release] when done. */
+/**
+ * Renders a [VideoTrack] into a [SurfaceViewRenderer] on the shared EGL context; call [release] when done. Takes a
+ * [Context] because Android views need one; the iOS renderer has a no-argument constructor.
+ */
 public class VideoRenderer(context: Context) {
     /** The view to place in the layout. */
     public val view: SurfaceViewRenderer = SurfaceViewRenderer(context).apply {
