@@ -63,6 +63,14 @@ jobs:
           done
           unzip -l classes.jar | grep -q "com/mukeshsolanki/webrtc/PeerConnectionFactory.class"
           if unzip -l classes.jar | grep -q "org/webrtc/"; then echo "org/webrtc classes remain"; exit 1; fi
+          python3 - classes.jar <<'PY'
+          import struct, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as jar:
+              majors = [struct.unpack(">H", jar.read(n)[6:8])[0] for n in jar.namelist() if n.endswith(".class")]
+          print(f"classes.jar: {len(majors)} classes, max class major {max(majors)}")
+          if max(majors) > 61:
+              sys.exit("classes.jar targets a Java newer than 17 (major 61)")
+          PY
           mkdir -p "$GITHUB_WORKSPACE/dist" && cp "$AAR" "$GITHUB_WORKSPACE/dist/libwebrtc.aar"
 
       - uses: actions/upload-artifact@v7

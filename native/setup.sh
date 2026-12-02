@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs the kmp-webrtc customizations into a shiguredo-webrtc-build/webrtc-build
 # checkout: H.265 (upstream patches), AAC via FFmpeg, GOP=30, the
-# com.mukeshsolanki.webrtc / MSRTC renames and three Android ABIs (arm64, armv7, x86_64).
+# com.mukeshsolanki.webrtc / MSRTC renames, three Android ABIs (arm64, armv7, x86_64) and
+# Java 17 bytecode in the Android classes.jar.
 #
 # Usage: native/setup.sh <path to webrtc-build checkout>
 # Idempotent and fail-loud: every run.py edit is anchor-checked and ast-verified.
@@ -76,7 +77,7 @@ src = inject_before(
     "build_webrtc_android_sdk",
     "    with cd(webrtc_src_dir):",
     f"    {android_marker}\n"
-    '    for script in ("enable_ffmpeg_aac.sh", "rename_android.sh"):\n'
+    '    for script in ("enable_ffmpeg_aac.sh", "rename_android.sh", "java17_android.sh"):\n'
     '        cmd(["bash", os.path.join(BASE_DIR, "scripts", "kmp", script), webrtc_src_dir])\n',
     android_marker,
 )

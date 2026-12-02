@@ -95,6 +95,8 @@ val factory = PeerConnectionFactory(
 
 ## Building
 
+The Android `classes.jar` targets Java 17 bytecode (`native/scripts/java17_android.sh` lowers Chromium's `--release 25`), so JDK 17+ host tests and AGP 8+ consumers can load it; `build-android.yml` fails the build if any class is newer.
+
 Everything is built and published by one workflow, **Release** (Actions → Release → Run workflow), with the upstream tag and our revision as inputs. It runs the first three reusable workflows below, which can't be started on their own:
 
 | Workflow | Output |

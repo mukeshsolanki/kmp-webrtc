@@ -31,6 +31,15 @@ jobs:
           cp "dist/maven-repo/com/mukeshsolanki/webrtc-android/$NATIVE_RELEASE/webrtc-android-$NATIVE_RELEASE.aar" \
             native/out/android/libwebrtc.aar
           test -d native/out/ios/WebRTCiOSStatic.xcframework
+          unzip -q -o native/out/android/libwebrtc.aar classes.jar -d dist
+          python3 - dist/classes.jar <<'PY'
+          import struct, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as jar:
+              top = max(struct.unpack(">H", jar.read(n)[6:8])[0] for n in jar.namelist() if n.endswith(".class"))
+          print(f"max class major {top}")
+          if top > 61:
+              print(f"::warning::{sys.argv[1]} has Java bytecode major {top}; JDK 17/21 host tests cannot load it")
+          PY
 
       - uses: actions/setup-java@v6
         with:
