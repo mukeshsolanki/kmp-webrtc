@@ -11,18 +11,18 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "WebRTCiOS",
-            url: "https://github.com/mukeshsolanki/kmp-webrtc/releases/download/158.8127.1.0-1/WebRTCiOS.xcframework.zip",
-            checksum: "52bdc245f3033ecbc68eb4c759e33dc8c6d80a2a4838bbba4a7850c4f345a166"
+            url: "https://github.com/mukeshsolanki/kmp-webrtc/releases/download/158.8127.1.0-2/WebRTCiOS.xcframework.zip",
+            checksum: "90b9a57250d124c6d02c301feed08ef1b592e388a638b6f9aafbc736fad6fea0"
         ),
         .binaryTarget(
             name: "WebRTCKmp",
-            url: "https://github.com/mukeshsolanki/kmp-webrtc/releases/download/158.8127.1.0-1/WebRTCKmp.xcframework.zip",
-            checksum: "bf5a85bf519287cf605cb2d35b0ec9fa26f145e036c699cbe88bdbf2c0cd117b"
+            url: "https://github.com/mukeshsolanki/kmp-webrtc/releases/download/158.8127.1.0-2/WebRTCKmp.xcframework.zip",
+            checksum: "fe182894bf8aedf4e06a7159042ba64ba2a4f542af59162932b9d8bab21f7f5e"
         ),
         .binaryTarget(
             name: "WebRTCiOSStatic",
-            url: "https://github.com/mukeshsolanki/kmp-webrtc/releases/download/158.8127.1.0-1/WebRTCiOSStatic.xcframework.zip",
-            checksum: "f5abaf4877d9364a353caad54d52e890a216d0e3ed81a05f4305ec7b2ed156f6"
+            url: "https://github.com/mukeshsolanki/kmp-webrtc/releases/download/158.8127.1.0-2/WebRTCiOSStatic.xcframework.zip",
+            checksum: "73ab61d9751054b379d81db4658e930682035217820ac4f7551d7bc0072a1bf8"
         ),
         .target(
             name: "WebRTCKmpSupport",
