@@ -1,0 +1,125 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../webrtc-kmp/158.8127.1.0-2/webrtc-kmp-158.8127.1.0-2.module",
+    "group": "com.mukeshsolanki",
+    "module": "webrtc-kmp",
+    "version": "158.8127.1.0-2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "webrtc-kmp-iosArm64Main-158.8127.1.0-2.klib",
+          "url": "webrtc-kmp-iosarm64-158.8127.1.0-2.klib",
+          "size": 129708,
+          "sha512": "248197e8d64b1e7af341630cb77a14227351921f987f5da4aae3886263c03d213f608b8d69aae0a3c26f555bfe96325bab21b03c0a2764d078814ba1a6b672d8",
+          "sha256": "659908dfb30fdb06ba4de36691bac862a2eac9725f8a9c9abb9e0c6c61acddfa",
+          "sha1": "10bec09a073c516a6323b0267c93fefae26f3ac7",
+          "md5": "87ef960c485e2579db653fdaa7998652"
+        },
+        {
+          "name": "webrtc-kmp-iosArm64Cinterop-WebRTCiOSMain-158.8127.1.0-2.klib",
+          "url": "webrtc-kmp-iosarm64-158.8127.1.0-2-cinterop-WebRTCiOS.klib",
+          "size": 9872928,
+          "sha512": "082af42183d57c5dbb3955f1716860b3afd6a5dc444e47579c4968c20e469cc015a2512b29b260e08b593aff7adc0e69e51c0e785ca9a53789ae04d37ecabc6e",
+          "sha256": "a488873fb57907511bc5066ad109736a3c704a3d0e0c1b2831664339367db599",
+          "sha1": "dcb05b67f705720503837a6744723b69fadfe224",
+          "md5": "737fb460bfadd490a6693ce4899981f1"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "webrtc-kmp-iosarm64-158.8127.1.0-2-sources.jar",
+          "url": "webrtc-kmp-iosarm64-158.8127.1.0-2-sources.jar",
+          "size": 26539,
+          "sha512": "fb21e438182cf0f1dd41e6a2e5cadf142f28f1a829467dd5e1476fddf8e0271d455c062cc9170404a25277879c45df461e20452fee57eb25f96fa7e76d4d6500",
+          "sha256": "cf91c186fb353f7c3ac4507d199b26d1b4622f737346117ae83f1cc5fd04c3bf",
+          "sha1": "c9f8da9bcad9f0318a7c5e16db8f241cf7406333",
+          "md5": "d226589f7b807ef0b172e3a9a50a0254"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "webrtc-kmp-iosarm64-158.8127.1.0-2-metadata.jar",
+          "url": "webrtc-kmp-iosarm64-158.8127.1.0-2-metadata.jar",
+          "size": 219852,
+          "sha512": "4c148c3686d16714ef6794b45a9938711bfb540752ddea1204588ec2a43ee718bed12741fcd54b0e34e658452186b62b46e093ff04d854d5abc78ae44e05f48c",
+          "sha256": "20e3e32d3a17b7d388a2a0c1ee575d634d1b6fb74f45b52ca59004a4267a2a06",
+          "sha1": "b58fb10e8619e2bb818a2584416e32edd77c3548",
+          "md5": "1b784d11ed8fab13799120a4888b6195"
+        }
+      ]
+    }
+  ]
+}
